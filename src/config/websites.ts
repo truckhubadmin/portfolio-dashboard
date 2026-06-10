@@ -145,10 +145,4 @@ export const websites: Website[] = [
     url: "https://gowhsehub.io",
     projectId: "go-warehouse",
   },
-  {
-    id: "my-podcast-studio",
-    name: "My Podcast Studio",
-    url: "https://mypodcastudio.io",
-    projectId: "my-podcast-studio",
-  },
 ];

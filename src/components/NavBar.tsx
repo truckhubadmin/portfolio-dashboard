@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 const links = [
   { href: "/", label: "Projects", icon: "ti-layout-dashboard" },
   { href: "/websites", label: "Websites", icon: "ti-world" },
+  { href: "/seo", label: "SEO", icon: "ti-chart-arrows-vertical" },
 ];
 
 export function NavBar() {
