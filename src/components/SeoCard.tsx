@@ -1,11 +1,18 @@
 "use client";
 
-import type { AhrefsMetrics } from "@/app/api/seo/route";
+interface SeoMetrics {
+  domainRating: number | null;
+  organicTraffic: number | null;
+  organicKeywords: number | null;
+  backlinks: number | null;
+  referringDomains: number | null;
+  error?: string;
+}
 
 interface SeoCardProps {
   name: string;
   url: string;
-  metrics: AhrefsMetrics;
+  metrics: SeoMetrics;
 }
 
 function ratingColor(dr: number | null) {
@@ -64,14 +71,6 @@ export function SeoCard({ name, url, metrics }: SeoCardProps) {
       <div className="grid grid-cols-2 gap-2">
         <div className="bg-zinc-800/50 rounded-lg p-3">
           <p className="text-[10px] text-zinc-500 uppercase tracking-wider mb-1">
-            URL Rating
-          </p>
-          <p className={`text-lg font-medium ${ratingColor(metrics.urlRating)}`}>
-            {metrics.urlRating ?? "—"}
-          </p>
-        </div>
-        <div className="bg-zinc-800/50 rounded-lg p-3">
-          <p className="text-[10px] text-zinc-500 uppercase tracking-wider mb-1">
             Organic Traffic
           </p>
           <p className="text-lg font-medium text-zinc-100">
@@ -94,7 +93,7 @@ export function SeoCard({ name, url, metrics }: SeoCardProps) {
             {formatNumber(metrics.backlinks)}
           </p>
         </div>
-        <div className="bg-zinc-800/50 rounded-lg p-3 col-span-2">
+        <div className="bg-zinc-800/50 rounded-lg p-3">
           <p className="text-[10px] text-zinc-500 uppercase tracking-wider mb-1">
             Referring Domains
           </p>

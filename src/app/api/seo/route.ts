@@ -3,7 +3,6 @@ import { websites } from "@/config/websites";
 
 export interface AhrefsMetrics {
   domainRating: number | null;
-  urlRating: number | null;
   organicTraffic: number | null;
   organicKeywords: number | null;
   backlinks: number | null;
@@ -20,37 +19,52 @@ export interface SeoResult {
 
 const AHREFS_API = "https://api.ahrefs.com/v3";
 
+function today() {
+  return new Date().toISOString().slice(0, 10);
+}
+
 async function fetchDomainRating(
   domain: string,
   token: string
-): Promise<Partial<AhrefsMetrics>> {
+): Promise<number | null> {
   const res = await fetch(
-    `${AHREFS_API}/site-explorer/domain-rating?target=${encodeURIComponent(domain)}&output=json`,
+    `${AHREFS_API}/site-explorer/domain-rating?target=${encodeURIComponent(domain)}&date=${today()}&output=json`,
     { headers: { Authorization: `Bearer ${token}` } }
   );
-  if (!res.ok) return {};
+  if (!res.ok) return null;
+  const data = await res.json();
+  return data.domain_rating?.domain_rating ?? null;
+}
+
+async function fetchMetrics(
+  domain: string,
+  token: string
+): Promise<{ organicTraffic: number | null; organicKeywords: number | null }> {
+  const res = await fetch(
+    `${AHREFS_API}/site-explorer/metrics?target=${encodeURIComponent(domain)}&date=${today()}&output=json&mode=subdomains`,
+    { headers: { Authorization: `Bearer ${token}` } }
+  );
+  if (!res.ok) return { organicTraffic: null, organicKeywords: null };
   const data = await res.json();
   return {
-    domainRating: data.domain_rating ?? null,
+    organicTraffic: data.metrics?.org_traffic ?? null,
+    organicKeywords: data.metrics?.org_keywords ?? null,
   };
 }
 
-async function fetchOverview(
+async function fetchBacklinksStats(
   domain: string,
   token: string
-): Promise<Partial<AhrefsMetrics>> {
+): Promise<{ backlinks: number | null; referringDomains: number | null }> {
   const res = await fetch(
-    `${AHREFS_API}/site-explorer/overview?target=${encodeURIComponent(domain)}&output=json&mode=subdomains`,
+    `${AHREFS_API}/site-explorer/backlinks-stats?target=${encodeURIComponent(domain)}&date=${today()}&output=json&mode=subdomains`,
     { headers: { Authorization: `Bearer ${token}` } }
   );
-  if (!res.ok) return {};
+  if (!res.ok) return { backlinks: null, referringDomains: null };
   const data = await res.json();
   return {
-    urlRating: data.url_rating ?? null,
-    organicTraffic: data.organic?.traffic ?? data.org_traffic ?? null,
-    organicKeywords: data.organic?.keywords ?? data.org_keywords ?? null,
-    backlinks: data.backlinks ?? data.live ?? null,
-    referringDomains: data.referring_domains ?? data.refdomains ?? null,
+    backlinks: data.metrics?.live ?? null,
+    referringDomains: data.metrics?.live_refdomains ?? null,
   };
 }
 
@@ -60,21 +74,21 @@ async function getSeoForSite(
 ): Promise<SeoResult> {
   const domain = new URL(site.url).hostname;
   try {
-    const [dr, overview] = await Promise.all([
+    const [dr, metrics, backlinks] = await Promise.all([
       fetchDomainRating(domain, token),
-      fetchOverview(domain, token),
+      fetchMetrics(domain, token),
+      fetchBacklinksStats(domain, token),
     ]);
     return {
       id: site.id,
       name: site.name,
       url: site.url,
       metrics: {
-        domainRating: dr.domainRating ?? null,
-        urlRating: overview.urlRating ?? null,
-        organicTraffic: overview.organicTraffic ?? null,
-        organicKeywords: overview.organicKeywords ?? null,
-        backlinks: overview.backlinks ?? null,
-        referringDomains: overview.referringDomains ?? null,
+        domainRating: dr,
+        organicTraffic: metrics.organicTraffic,
+        organicKeywords: metrics.organicKeywords,
+        backlinks: backlinks.backlinks,
+        referringDomains: backlinks.referringDomains,
       },
     };
   } catch {
@@ -84,7 +98,6 @@ async function getSeoForSite(
       url: site.url,
       metrics: {
         domainRating: null,
-        urlRating: null,
         organicTraffic: null,
         organicKeywords: null,
         backlinks: null,
