@@ -110,12 +110,6 @@ export const websites: Website[] = [
     projectId: "go-hazmat",
   },
   {
-    id: "go-ftl",
-    name: "Go FTL",
-    url: "https://ftlhub.io",
-    projectId: "go-ftl",
-  },
-  {
     id: "go-drayage",
     name: "Go Drayage",
     url: "https://godrayhub.io",
@@ -132,12 +126,6 @@ export const websites: Website[] = [
     name: "AssetCo Freight",
     url: "https://assetcofreight.io",
     projectId: "go-assetco",
-  },
-  {
-    id: "team-dgd",
-    name: "Team DGD",
-    url: "https://teamdgd.com",
-    projectId: "team-dgd",
   },
   {
     id: "truckhub-io",
@@ -162,18 +150,6 @@ export const websites: Website[] = [
     name: "Go Warehouse",
     url: "https://gowhsehub.io",
     projectId: "go-warehouse",
-  },
-  {
-    id: "go-intermodal",
-    name: "Go Intermodal",
-    url: "https://intermodalreefer.com",
-    projectId: "go-intermodal",
-  },
-  {
-    id: "windsor-trucking",
-    name: "Windsor Trucking",
-    url: "https://windsortrucking.com",
-    projectId: "windsor-trucking",
   },
   {
     id: "my-podcast-studio",
