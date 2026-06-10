@@ -98,12 +98,6 @@ export const websites: Website[] = [
     projectId: "go-ltl",
   },
   {
-    id: "go-logistics",
-    name: "Go Logistics",
-    url: "https://gologisticshub.io",
-    projectId: "go-logistics",
-  },
-  {
     id: "go-hazmat",
     name: "Go Hazmat",
     url: "https://gohazmathub.io",
